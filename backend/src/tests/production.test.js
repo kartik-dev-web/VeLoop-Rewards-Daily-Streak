@@ -42,6 +42,17 @@ describe('production safety', () => {
     expect((await request(app).get('/api/health')).status).toBe(200);
   });
 
+  test.each([['VERCEL', '1'], ['RENDER', 'true'], ['RAILWAY_ENVIRONMENT', 'production']])(
+    'a hosted runtime (%s) counts as production even if NODE_ENV was forgotten',
+    async (hostVar, hostValue) => {
+      // NODE_ENV is deliberately NOT "production": the platform variable alone must switch it on.
+      const { app, clock, envModule } = loadApp({ NODE_ENV: 'development', JWT_SECRET: 'x'.repeat(40), [hostVar]: hostValue });
+      expect(envModule.env.isProduction).toBe(true);
+      expect((await request(app).post('/api/dev/time-travel').send({ hours: 48 })).status).toBe(404);
+      expect(clock.setOffset(48)).toBe(0);
+    }
+  );
+
   test('the server clock ignores any time offset in production', () => {
     const { clock } = loadApp({ NODE_ENV: 'production', JWT_SECRET: 'x'.repeat(40) });
     expect(clock.setOffset(48)).toBe(0);

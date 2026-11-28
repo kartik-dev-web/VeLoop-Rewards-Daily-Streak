@@ -6,7 +6,12 @@ const isSrvDnsError = (err) => err && err.syscall === 'querySrv';
 
 async function connect(uri) {
   mongoose.set('strictQuery', true);
-  await mongoose.connect(uri);
+  await mongoose.connect(uri, {
+    // Small pool + fast failure: friendly to serverless hosts (many short-lived instances) and
+    // to Atlas connection limits. Override with MONGO_MAX_POOL_SIZE if needed.
+    maxPoolSize: Number(process.env.MONGO_MAX_POOL_SIZE) || 10,
+    serverSelectionTimeoutMS: 10000,
+  });
 }
 
 /**

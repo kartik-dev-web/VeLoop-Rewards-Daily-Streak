@@ -12,8 +12,13 @@ const env = {
   CLIENT_URL: process.env.CLIENT_URL || 'http://localhost:5173',
 };
 
-env.isProduction = env.NODE_ENV === 'production';
-env.isTest = env.NODE_ENV === 'test';
+// Hosting platforms announce themselves with their own variables. If we are running on one,
+// we are in production EVEN IF NODE_ENV was forgotten - this keeps the dev-only time-travel
+// routes from ever being mounted on a live deployment by mistake.
+const hostedRuntime = Boolean(process.env.VERCEL || process.env.RENDER || process.env.RAILWAY_ENVIRONMENT);
+
+env.isProduction = env.NODE_ENV === 'production' || hostedRuntime;
+env.isTest = env.NODE_ENV === 'test' && !hostedRuntime;
 
 // CLIENT_URL may hold several allowed frontend origins, comma-separated
 // (e.g. the production URL plus a preview URL). Trailing slashes are ignored.
