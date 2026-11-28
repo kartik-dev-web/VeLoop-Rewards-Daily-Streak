@@ -52,6 +52,30 @@ Copy the deployed frontend URL into the backend's `CLIENT_URL` and redeploy/rest
 - [ ] `POST <api>/api/dev/time-travel` returns **404** (dev routes are disabled in production)
 - [ ] Postman: select the *Production* environment (set `baseUrl`) and run the collection. The `(dev)` steps are tolerated as 404; only Day 1 can be claimed live (wait ≥ 5 s between *initiate* and *confirm*, because the demo-ad minimum time is enforced by the server clock).
 
+## Current deployment (verified 28 Nov 2026)
+
+| | URL |
+|---|---|
+| Frontend (Vercel, root dir `frontend`) | https://ve-loop-rewards-daily-streak.vercel.app |
+| Backend (Render, `render.yaml`) | https://veloop-daily-streak-api.onrender.com |
+| Database | MongoDB Atlas development cluster, database `veloop_daily_streak` |
+
+Checked from outside against the public URLs:
+
+| Check | Result |
+|---|---|
+| `GET /api/health` | 200 |
+| CORS preflight from the Vercel origin | `access-control-allow-origin` = the Vercel origin |
+| CORS preflight from another origin | no `access-control-allow-origin` header (blocked) |
+| `POST /api/dev/time-travel`, `POST /api/dev/time-reset`, `GET /api/dev/time` | **404** (dev routes are not mounted in production) |
+| `GET /api/daily-streak` without a token | 401 |
+| Security headers; `x-powered-by` | present; absent |
+| Refreshing `/daily-streak` on the frontend | 200 (SPA rewrite works) |
+| API URL baked into the frontend build | the Render URL above |
+| Demo login against the live API | success |
+
+**Troubleshooting seen during the first deploy:** the login page showed "Cannot reach the server" because the backend's `CLIENT_URL` still held the placeholder `http://localhost:5173`. A browser blocks cross-origin calls unless the API's `CLIENT_URL` contains the exact frontend origin (https, no trailing slash, no path). Fixing `CLIENT_URL` and letting Render redeploy resolved it. If it ever recurs: check the browser console for "blocked by CORS policy", and compare `CLIENT_URL` with the address bar.
+
 ## 6. Submission links to record (spec checklist)
 GitHub repository · live frontend · live backend · MongoDB (development) database · demo credentials (`demo@veloop.test` + the password you seeded) · demo video (3–6 min: login, loader, skeleton, claim with ad demo, countdown, time-travel reset, cheat attempts failing, MongoDB records, mobile/tablet/desktop).
 

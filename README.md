@@ -11,6 +11,17 @@ A full-stack **MERN** implementation of the VELoop Rewards *Daily Streak*: an au
 
 More evidence (tablet, claim dialog, countdown, missed-day reset) is in [`docs/screenshots`](docs/screenshots) and [`docs/TESTING.md`](docs/TESTING.md).
 
+## Live deployment
+
+| | |
+|---|---|
+| **Frontend** (Vercel) | https://ve-loop-rewards-daily-streak.vercel.app |
+| **Backend API** (Render) | https://veloop-daily-streak-api.onrender.com/api — health check: [`/api/health`](https://veloop-daily-streak-api.onrender.com/api/health) |
+| **Database** | MongoDB Atlas (development cluster) |
+| **Demo login** | `demo@veloop.test` / `Demo@12345` |
+
+The live frontend talks to the live backend. The backend runs on Render's free tier, which sleeps when idle — the **first request after a break can take up to a minute**. Deployment details and the verification checklist are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
 ## Contents
 [Tech stack](#tech-stack) · [Architecture](#mern-architecture) · [Install & run](#installation--running-locally) · [Streak logic](#how-the-streak-works) · [Security](#security) · [API](#api-endpoints) · [Testing](#testing) · [Deployment](#deployment) · [Decisions & limitations](#design-decisions-pending-admin-confirmation) · [Docs index](#documentation)
 
