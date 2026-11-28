@@ -1,0 +1,29 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 8px 12px;
+  font-size: 0.74rem;
+  color: var(--vl-muted);
+  border: 1px dashed var(--vl-border);
+  border-radius: 10px;
+}
+
+.bar strong {
+  color: var(--vl-gold);
+}
+
+.bar button {
+  min-height: 32px;
+  padding: 0 10px;
+  color: var(--vl-text);
+  border: 1px solid var(--vl-border);
+  border-radius: 8px;
+  background: var(--vl-card);
+}
+
+.bar button:disabled {
+  opacity: 0.5;
+}

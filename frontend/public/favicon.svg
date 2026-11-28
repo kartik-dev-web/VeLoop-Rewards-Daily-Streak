@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 52">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd75e"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <path d="M24 3 43 9.5v14.2c0 12.2-8 21.2-19 25.3C13 44.9 5 35.9 5 23.7V9.5L24 3Z" fill="#1a1238" stroke="url(#g)" stroke-width="3" stroke-linejoin="round"/>
+  <text x="24" y="31" text-anchor="middle" font-size="16" font-weight="800" font-family="system-ui, sans-serif" fill="url(#g)">VR</text>
+</svg>

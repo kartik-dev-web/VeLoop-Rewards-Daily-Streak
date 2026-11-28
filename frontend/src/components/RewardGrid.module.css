@@ -1,0 +1,15 @@
+/*
+ * The grid itself is Bootstrap's (see RewardGrid.jsx). The only custom rule is the 376-767px
+ * bracket: the mobile design shows 4 cards then 3 cards with Day 7 WIDER, which needs
+ * non-equal columns that Bootstrap's 12-column grid cannot express (so a 24-column split is used).
+ */
+.cell > * {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (min-width: 376px) and (max-width: 767.98px) {
+  .cell { flex: 0 0 auto; width: 25%; }              /* 6/24 */
+  .cell:nth-child(n + 5) { width: 29.1667%; }         /* 7/24 */
+  .cell.last { width: 41.6667%; }                     /* 10/24 */
+}

@@ -1,0 +1,98 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.adCard {
+  width: 100%;
+  max-width: 240px;
+  padding: 14px;
+  margin-bottom: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border: 1px dashed var(--vl-border);
+  border-radius: 14px;
+  background: rgba(8, 6, 20, 0.6);
+}
+
+.adTag {
+  align-self: flex-start;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--vl-muted);
+}
+
+.adArt {
+  height: 64px;
+  display: grid;
+  place-items: center;
+}
+
+.adLine {
+  width: 100%;
+  height: 8px;
+  border-radius: 6px;
+  background: linear-gradient(100deg, #1e1745 30%, #2e2363 50%, #1e1745 70%);
+  background-size: 250% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+.short {
+  width: 60%;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.sub {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--vl-purple-soft);
+}
+
+.progress {
+  width: 100%;
+  max-width: 260px;
+  height: 6px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--vl-border-soft);
+}
+
+.progress i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform-origin: left;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--vl-purple), var(--vl-gold));
+  animation-name: fill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.wait {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: var(--vl-muted);
+}
+
+@keyframes fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes shimmer {
+  0% { background-position: 150% 0; }
+  100% { background-position: -50% 0; }
+}

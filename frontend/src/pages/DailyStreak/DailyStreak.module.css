@@ -1,0 +1,130 @@
+/*
+ * Page look only. Layout structure uses Bootstrap: `container` (page width), `row`/`col-*`
+ * (hero grid), and flex/gap/spacing utilities in the JSX. Only visual styling lives here.
+ */
+.page {
+  min-height: 100vh;
+  background:
+    radial-gradient(70% 40% at 50% 0%, var(--vl-bg-glow), transparent 70%),
+    var(--vl-bg);
+}
+
+.panel {
+  border: 1px solid var(--vl-border);
+  border-radius: var(--vl-radius-lg);
+  background: linear-gradient(180deg, rgba(25, 18, 58, 0.8), rgba(15, 10, 37, 0.8));
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px 0 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--vl-gold);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.08);
+}
+
+.pill img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.calLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--vl-purple-soft);
+  border: 1px solid var(--vl-border);
+  border-radius: 10px;
+  background: rgba(139, 92, 246, 0.1);
+}
+
+.divider {
+  color: var(--vl-muted);
+  font-size: 0.82rem;
+}
+
+.divider span {
+  color: var(--vl-purple);
+}
+
+.inlineError {
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  color: #fecaca;
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  border-radius: 10px;
+  background: rgba(248, 113, 113, 0.08);
+}
+
+.inlineError button {
+  min-height: 36px;
+  padding: 0 12px;
+  color: var(--vl-text);
+  border: 1px solid var(--vl-border);
+  border-radius: 8px;
+  background: var(--vl-card);
+}
+
+.session {
+  font-size: 0.75rem;
+  color: var(--vl-muted);
+}
+
+.session button {
+  min-height: 44px;
+  padding: 0 10px;
+  color: var(--vl-muted);
+  border: 0;
+  background: transparent;
+}
+
+@media (min-width: 768px) {
+  .frame {
+    padding: 22px;
+    overflow: hidden; /* header band + angled badge stay inside the rounded frame */
+    border: 1px solid var(--vl-border);
+    border-radius: 26px;
+    background:
+      radial-gradient(50% 24% at 50% 0%, rgba(76, 47, 179, 0.16), transparent 70%),
+      #070618;
+    box-shadow: 0 0 60px rgba(76, 47, 179, 0.12);
+  }
+
+  /* Rules either side of "Come back tomorrow...". */
+  .divider::before,
+  .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--vl-border));
+  }
+
+  .divider::after {
+    transform: scaleX(-1);
+  }
+
+  .divider {
+    gap: 14px !important;
+    font-size: 0.95rem;
+    color: #d4d4e6;
+  }
+}
+
+.inlineError button:hover,
+.inlineError button:active,
+.inlineError button:focus-visible {
+  color: var(--vl-text);
+  background: var(--vl-card-2);
+  border-color: var(--vl-border);
+}

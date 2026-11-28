@@ -1,0 +1,121 @@
+/*
+ * Visual styling only. Flex layout and show/hide per breakpoint come from Bootstrap utilities
+ * in StreakHeader.jsx (d-flex, align-items-center, gap-*, d-md-*, d-lg-none ...).
+ */
+.header {
+  min-height: 52px;
+}
+
+.back {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  color: var(--vl-text);
+  border: 1px solid var(--vl-border);
+  border-radius: 50%;
+  background: var(--vl-card);
+}
+
+.calIcon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  color: var(--vl-purple);
+}
+
+.titleBox {
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.title img {
+  object-fit: contain;
+}
+
+.sub {
+  margin: 2px 0 0;
+  font-size: 0.88rem;
+  color: #c4c6dc;
+}
+
+.balance {
+  height: 40px;
+  padding: 0 16px 0 10px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  border: 1px solid var(--vl-border);
+  border-radius: 999px;
+  background: var(--vl-card);
+}
+
+.balanceIcon {
+  flex: none;
+  color: #c4a6ff;
+  fill: #8b4df0;
+}
+
+.badge {
+  gap: 10px;
+  color: var(--vl-text);
+  text-align: left;
+}
+
+.badgeFlame {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.badgeText {
+  line-height: 1.15;
+}
+
+.badgeText strong {
+  font-size: 1rem;
+}
+
+.badgeText small {
+  color: #e9e9f5;
+  font-size: 0.82rem;
+}
+
+@media (min-width: 768px) {
+  /* Full-bleed header band with a divider, like the design. The frame provides the padding. */
+  .header {
+    margin: -22px -22px 4px;
+    padding: 0 0 0 22px;
+    min-height: 78px;
+    border-bottom: 1px solid var(--vl-border);
+  }
+
+  .calIcon svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .title {
+    font-size: 1.45rem;
+  }
+
+  .right {
+    align-self: stretch;
+  }
+
+  /* Streak badge: flush with the frame's right edge, angled left side. */
+  .badge {
+    align-self: stretch;
+    padding: 0 34px 0 44px;
+    border: 0;
+    border-radius: 0;
+    clip-path: polygon(18px 0, 100% 0, 100% 100%, 0 100%);
+    background: linear-gradient(90deg, #1a0f45, #2a1668);
+  }
+}

@@ -1,0 +1,68 @@
+/*
+ * Global theme tokens only. Component styling lives in CSS Modules next to each component.
+ * Visual language: dark + purple + gold, with green for success states.
+ */
+/*
+ * Colours sampled from the supplied desktop design (pixel values, not guesses):
+ *   page #010207 · frame #060516 · locked card #0e0a1f · gold button #fcc519 · "Rewards" #ffbe00
+ *   green text #65ed69 · purple values #985cf2 / #9a59fb · "Ultimate Reward" #a776f3
+ *   borders are a grey-indigo (#322e47 / #353251), not saturated purple.
+ */
+:root {
+  --vl-bg: #020208;
+  --vl-bg-glow: #12082e;
+  --vl-surface: #070618;
+  --vl-card: #0d0a1f;
+  --vl-card-2: #100c26;
+  --vl-border: #322e47;
+  --vl-border-soft: #1e1c34;
+  --vl-purple: #8b4df0;
+  --vl-purple-soft: #a776f3;
+  --vl-purple-value: #9a59fb;
+  --vl-purple-deep: #46128b;
+  --vl-gold: #fcc519;
+  --vl-gold-deep: #f4a90e;
+  --vl-gold-glow: rgba(252, 197, 25, 0.32);
+  --vl-green: #5fe66a;
+  --vl-green-deep: #1f9d3a;
+  --vl-text: #f7f7ff;
+  --vl-muted: #a9a7c6;
+  --vl-sub: #bdbfd6;
+  --vl-radius: 14px;
+  --vl-radius-lg: 20px;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--vl-bg);
+  color: var(--vl-text);
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+button {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--vl-gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

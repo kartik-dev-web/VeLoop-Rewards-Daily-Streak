@@ -1,0 +1,180 @@
+/* Desktop / tablet: crown art left, centred info column right (lock text sits under the info). */
+.box {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 22px 18px 14px;
+  height: 100%;
+  border: 1px solid var(--vl-border);
+  border-radius: var(--vl-radius-lg);
+  background:
+    radial-gradient(55% 80% at 24% 52%, rgba(98, 40, 210, 0.42), transparent 72%),
+    #0a0720;
+}
+
+.art {
+  width: 100%;
+  max-width: 320px;
+  justify-self: center;
+}
+
+.info {
+  min-width: 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(1rem, 1.7vw, 1.3rem);
+  font-weight: 700;
+  color: var(--vl-purple-soft);
+}
+
+.value {
+  margin: 0;
+  font-size: clamp(2.4rem, 4.4vw, 3.6rem);
+  font-weight: 900;
+  line-height: 1;
+  color: #fff;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 18px 7px 8px;
+  font-size: clamp(0.82rem, 1.2vw, 1rem);
+  font-weight: 600;
+  border: 1px solid var(--vl-border);
+  border-radius: 10px;
+  background: #0c0a1f;
+}
+
+.amz {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: #fff;
+  border-radius: 50%;
+  background: #111;
+}
+
+.unlock {
+  margin: 0;
+  font-size: clamp(0.88rem, 1.3vw, 1.05rem);
+  color: #ebebf7;
+}
+
+.unlock b {
+  white-space: nowrap;
+  color: #e3ce63;
+  font-weight: 600;
+}
+
+.inline {
+  margin-top: 14px;
+}
+
+.lockBox {
+  display: none;
+}
+
+/* Mobile: crown left, text middle, lock + "Unlock on Day 7" on the right. */
+.compact {
+  grid-template-columns: 0.95fr 1.1fr 0.8fr;
+  gap: 6px;
+  padding: 12px;
+}
+
+.compact .art {
+  max-width: 150px;
+}
+
+.compact .info {
+  text-align: left;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.compact .title {
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.compact .value {
+  font-size: 2rem;
+}
+
+.compact .chip {
+  font-size: 0.62rem;
+  padding: 4px 8px 4px 4px;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.compact .amz {
+  width: 18px;
+  height: 18px;
+  font-size: 0.8rem;
+}
+
+.compact .inline {
+  display: none;
+}
+
+.compact .lockBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  align-self: stretch;
+  justify-content: center;
+  padding-left: 8px;
+  border-left: 1px solid var(--vl-border-soft);
+}
+
+.compact .unlock {
+  font-size: 0.72rem;
+}
+
+/* very narrow phones: give the text more room, shrink the lock */
+@media (max-width: 375.98px) {
+  .compact {
+    grid-template-columns: 0.75fr 1.25fr 0.75fr;
+    padding: 10px 8px;
+  }
+
+  .compact .art { max-width: 96px; }
+  .compact .value { font-size: 1.7rem; }
+  .compact .chip { white-space: normal; line-height: 1.15; }
+  .compact .unlock { font-size: 0.66rem; }
+  .compact .lockIcon { width: 40px; height: 40px; }
+}
+
+.lockIcon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  color: var(--vl-purple-soft);
+  border: 1px solid var(--vl-border);
+  border-radius: 50%;
+  background: rgba(139, 77, 240, 0.12);
+}
+
+.done .lockIcon {
+  color: var(--vl-green);
+  border-color: rgba(95, 230, 106, 0.5);
+  background: rgba(95, 230, 106, 0.12);
+}

@@ -1,0 +1,112 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(4, 3, 12, 0.82);
+  backdrop-filter: blur(6px);
+}
+
+.dialog {
+  width: 100%;
+  max-width: 360px;
+  padding: 26px 22px;
+  border: 1px solid var(--vl-border);
+  border-radius: var(--vl-radius-lg);
+  background:
+    radial-gradient(80% 60% at 50% 0%, rgba(139, 92, 246, 0.3), transparent 70%),
+    linear-gradient(180deg, var(--vl-card-2), var(--vl-card));
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  outline: none;
+}
+
+.rewardArt {
+  width: 120px;
+  height: 100px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 24px var(--vl-gold-glow));
+}
+
+.okIcon {
+  width: 30px;
+  height: 30px;
+  margin-top: -4px;
+  display: grid;
+  place-items: center;
+  color: #05140d;
+  border-radius: 50%;
+  background: var(--vl-green);
+}
+
+.errIcon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  color: var(--vl-gold);
+  border-radius: 50%;
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  background: rgba(251, 191, 36, 0.1);
+}
+
+.title {
+  margin: 4px 0 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.amount {
+  margin: 0;
+  font-size: 2.2rem;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--vl-gold);
+}
+
+.amount small {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--vl-muted);
+}
+
+.sub {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--vl-muted);
+}
+
+.balance {
+  margin: 4px 0 0;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  color: var(--vl-muted);
+  border: 1px solid var(--vl-border-soft);
+  border-radius: 999px;
+  background: rgba(8, 6, 20, 0.6);
+}
+
+.balance strong {
+  color: var(--vl-text);
+}
+
+.btn {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 14px;
+  border: 0;
+  border-radius: 12px;
+  font-weight: 800;
+  color: #1a1203;
+  background: linear-gradient(180deg, #ffd75e, var(--vl-gold-deep));
+}
+
+/* Bootstrap's .btn hover/active colours rely on --bs-btn-* variables we do not set, so pin ours. */
+.btn:hover,
+.btn:active,
+.btn:focus-visible {
+  color: #1a1203;
+  background: linear-gradient(180deg, #ffd75e, var(--vl-gold-deep));
+  filter: brightness(1.06);
+}

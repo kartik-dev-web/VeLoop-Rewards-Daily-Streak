@@ -1,0 +1,55 @@
+.wrap {
+  margin: 48px auto;
+  max-width: 420px;
+  padding: 32px 24px;
+  text-align: center;
+  border: 1px solid var(--vl-border);
+  border-radius: var(--vl-radius-lg);
+  background: linear-gradient(180deg, var(--vl-card-2), var(--vl-card));
+}
+
+.icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--vl-gold);
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+}
+
+.title {
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.msg {
+  margin: 0 0 20px;
+  color: var(--vl-muted);
+  font-size: 0.92rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 12px;
+  font-weight: 700;
+  color: #1a1203;
+  background: linear-gradient(180deg, #ffd75e, var(--vl-gold-deep));
+}
+
+/* Bootstrap's .btn hover/active colours rely on --bs-btn-* variables we do not set, so pin ours. */
+.btn:hover,
+.btn:active,
+.btn:focus-visible {
+  color: #1a1203;
+  background: linear-gradient(180deg, #ffd75e, var(--vl-gold-deep));
+  filter: brightness(1.06);
+}

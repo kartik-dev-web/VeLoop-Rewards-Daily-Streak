@@ -1,0 +1,41 @@
+/* Shimmer look + block sizes. Layout comes from Bootstrap classes in StreakSkeleton.jsx. */
+.block {
+  border-radius: var(--vl-radius);
+  border: 1px solid var(--vl-border-soft);
+  background: linear-gradient(100deg, #140f2c 30%, #221a4a 50%, #140f2c 70%);
+  background-size: 250% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+.circle { width: 44px; height: 44px; border-radius: 50%; flex: none; }
+.headTitle { height: 22px; width: 150px; }
+.headChip { height: 40px; width: 96px; border-radius: 999px; }
+
+.banner { height: 120px; }
+.hero { height: 130px; }
+.stat { height: 64px; }
+.ultimate { height: 120px; }
+.divider { height: 14px; width: 60%; border-radius: 999px; }
+
+.cell { min-width: 0; }
+.card { height: 190px; }
+.info { height: 110px; }
+.footer { height: 52px; }
+
+/* same 4 + 3 split as the real grid on 376-767px phones */
+@media (min-width: 376px) and (max-width: 767.98px) {
+  .cell { flex: 0 0 auto; width: 25%; }
+  .cell:nth-child(n + 5) { width: 29.1667%; }
+  .cell.last { width: 41.6667%; }
+  .card { height: 160px; }
+}
+
+@media (min-width: 768px) {
+  .ultimate { height: 100%; min-height: 200px; }
+  .card { height: 200px; }
+}
+
+@keyframes shimmer {
+  0% { background-position: 150% 0; }
+  100% { background-position: -50% 0; }
+}
