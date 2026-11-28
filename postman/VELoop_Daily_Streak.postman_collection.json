@@ -1,0 +1,1570 @@
+{
+  "info": {
+    "name": "VELoop Daily Streak API",
+    "description": "Full Daily Streak flow + security/negative tests + missed-day reset. Run the whole collection top to bottom. The (dev) steps need a local/dev backend; against a live deployment only Day 1 can be claimed (wait 5 s between initiate and confirm).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "password",
+      "value": "Passw0rd!x",
+      "type": "string"
+    },
+    {
+      "key": "emailA",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "emailB",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenA",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenB",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userIdA",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "claimTokenA",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "claimTokenB",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "transactionIdA",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Setup (two test users)",
+      "item": [
+        {
+          "name": "Register user A",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman A\",\n  \"email\": \"{{emailA}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const stamp = Date.now();",
+                  "pm.collectionVariables.set('emailA', 'postman-a-' + stamp + '@veloop.test');",
+                  "pm.collectionVariables.set('emailB', 'postman-b-' + stamp + '@veloop.test');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test('returns a JWT and never a password hash', () => { pm.expect(j.token).to.be.a('string'); pm.expect(JSON.stringify(j)).to.not.include('passwordHash'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register user B",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman B\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login user B",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('tokenB', j.token);"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Creates two fresh users so the collection can be run repeatedly. Needs no seed data."
+    },
+    {
+      "name": "1. Happy path (user A)",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailA}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('tokenA', j.token);",
+                  "pm.collectionVariables.set('userIdA', j.user._id);",
+                  "pm.test('token saved for the next requests', () => pm.expect(pm.collectionVariables.get('tokenA')).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get streak (new user)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/daily-streak",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-streak"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('server time is provided', () => pm.expect(j.serverTime).to.be.a('string'));",
+                  "pm.test('Day 1 is AVAILABLE and today; 7 cards', () => { pm.expect(j.rewards).to.have.length(7); pm.expect(j.rewards[0]).to.include({ day: 1, status: 'AVAILABLE', isToday: true }); });",
+                  "pm.test('Days 2-7 are LOCKED', () => j.rewards.slice(1).forEach(c => pm.expect(c.status).to.eql('LOCKED')));",
+                  "pm.test('rewards come from the backend (5,10,15,1,2,30,5)', () => pm.expect(j.rewards.map(c => c.reward.amount)).to.eql([5, 10, 15, 1, 2, 30, 5]));",
+                  "pm.test('stats + ultimate reward are backend-driven', () => { pm.expect(j.stats).to.include({ totalRewards: 7, checkedIn: 0 }); pm.expect(j.ultimateReward).to.include({ day: 7, amount: 5, currency: 'INR' }); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/daily-streak/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-streak",
+                "status"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Day 1 claimable', () => pm.expect(j).to.include({ currentDay: 1, canClaim: true, todayStatus: 'AVAILABLE' }));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Claim Day 1 - initiate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/daily-streak/claim/initiate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-streak",
+                "claim",
+                "initiate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('claimTokenA', j.claimToken);",
+                  "pm.test('backend decided the day (1) and the reward (+5 VEs)', () => { pm.expect(j.day).to.eql(1); pm.expect(j.reward.amount).to.eql(5); });",
+                  "pm.test('nothing granted yet - only a claim token', () => pm.expect(j.claimToken).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "(dev) Let the demo-ad time pass (+11 s of server time)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dev/time-travel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dev",
+                "time-travel"
+              ]
+            },
+            "description": "DEV ONLY. Moves the SERVER clock forward (this route does not exist in production).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hours\": 0.003\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('dev route works locally (404 in production)', () => pm.expect([200, 404]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Claim Day 1 - confirm",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/daily-streak/claim/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-streak",
+                "claim",
+                "confirm"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"claimToken\": \"{{claimTokenA}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('+5 VEs credited by the backend', () => { pm.expect(j.success).to.be.true; pm.expect(j.idempotent).to.be.false; pm.expect(j.day).to.eql(1); pm.expect(j.balanceAfter).to.eql(5); });",
+                  "pm.test('a ledger transaction was created', () => { pm.expect(j.transactionId).to.match(/^TXN-/); pm.expect(j.referenceId).to.match(/^STREAK-[0-9A-F]{8}$/); });",
+                  "pm.collectionVariables.set('transactionIdA', j.transactionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get updated streak",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/daily-streak",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-streak"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('Day 1 CLAIMED', () => pm.expect(j.rewards[0].status).to.eql('CLAIMED'));",
+                  "pm.test('Day 2 LOCKED with a server-provided nextClaimAt (24h timer)', () => { pm.expect(j.rewards[1]).to.include({ status: 'LOCKED', isToday: true }); pm.expect(j.rewards[1].nextClaimAt).to.be.a('string'); });",
+                  "pm.test('streak 1, checked in 1, next reward +10 VEs, wallet 5', () => { pm.expect(j.streak).to.include({ currentStreak: 1, currentDay: 2, checkedIn: 1, canClaim: false }); pm.expect(j.stats.nextReward.amount).to.eql(10); pm.expect(j.wallet.VES).to.eql(5); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "(dev) Advance server time +24.1 h (Day 2 opens)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dev/time-travel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dev",
+                "time-travel"
+              ]
+            },
+            "description": "DEV ONLY. Moves the SERVER clock forward (this route does not exist in production).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hours\": 24.1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('dev route works locally (404 in production)', () => pm.expect([200, 404]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Claim Day 2 - initiate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/daily-streak/claim/initiate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-streak",
+                "claim",
+                "initiate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK, backend says Day 2', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.expect(j.day).to.eql(2);",
+                  "pm.collectionVariables.set('claimTokenA', j.claimToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "(dev) Let the demo-ad time pass (+11 s)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dev/time-travel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dev",
+                "time-travel"
+              ]
+            },
+            "description": "DEV ONLY. Moves the SERVER clock forward (this route does not exist in production).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hours\": 0.003\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('dev route works locally (404 in production)', () => pm.expect([200, 404]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Claim Day 2 - confirm",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/daily-streak/claim/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-streak",
+                "claim",
+                "confirm"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"claimToken\": \"{{claimTokenA}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('+10 VEs, balance 15', () => { pm.expect(j.day).to.eql(2); pm.expect(j.reward.amount).to.eql(10); pm.expect(j.balanceAfter).to.eql(15); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/daily-streak/history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-streak",
+                "history"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('two claims, newest first', () => { pm.expect(j.total).to.eql(2); pm.expect(j.items.map(i => i.day)).to.eql([2, 1]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get wallet",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/wallet",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "wallet"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('balance comes from the backend wallet', () => pm.expect(j.balances).to.include({ VES: 15, GIFT_INR: 0 }));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get wallet transactions (ledger)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/wallet/transactions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "wallet",
+                "transactions"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('2 CREDIT rows chained balanceBefore -> balanceAfter', () => { pm.expect(j.total).to.eql(2); const t2 = j.items[0]; const t1 = j.items[1]; pm.expect(t1).to.include({ type: 'CREDIT', source: 'DAILY_STREAK', balanceBefore: 0, balanceAfter: 5 }); pm.expect(t2).to.include({ balanceBefore: 5, balanceAfter: 15 }); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Negative tests (security)",
+      "item": [
+        {
+          "name": "No token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/daily-streak",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-streak"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 UNAUTHORIZED', () => { pm.response.to.have.status(401); pm.expect(pm.response.json().code).to.eql('UNAUTHORIZED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fake / garbage token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer not.a.real.token"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/daily-streak",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-streak"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 UNAUTHORIZED', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Claim a LOCKED day (Day 3, user A)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/daily-streak/claim/initiate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-streak",
+                "claim",
+                "initiate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 STILL_LOCKED with nextClaimAt', () => { pm.response.to.have.status(400); const r = pm.response.json(); pm.expect(r.code).to.eql('STILL_LOCKED'); pm.expect(r.nextClaimAt).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Jump to Day 7 (fake day) while locked",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/daily-streak/claim/initiate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-streak",
+                "claim",
+                "initiate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"day\": 7\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('rejected - the day is never taken from the request', () => pm.expect(pm.response.code).to.be.oneOf([400, 409]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "FAKE day/reward/streak/userId - initiate (user B)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/daily-streak/claim/initiate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-streak",
+                "claim",
+                "initiate"
+              ]
+            },
+            "description": "User B sends a body full of cheats. All of it must be ignored.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"day\": 7,\n  \"reward\": 1000000,\n  \"amount\": 1000000,\n  \"currency\": \"INR\",\n  \"streak\": 7,\n  \"userId\": \"{{userIdA}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('fake day ignored: backend still says Day 1; reward is the configured +5', () => { pm.expect(j.day).to.eql(1); pm.expect(j.reward.amount).to.eql(5); });",
+                  "pm.collectionVariables.set('claimTokenB', j.claimToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "(dev) Let the demo-ad time pass (+11 s)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dev/time-travel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dev",
+                "time-travel"
+              ]
+            },
+            "description": "DEV ONLY. Moves the SERVER clock forward (this route does not exist in production).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hours\": 0.003\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('dev route works locally (404 in production)', () => pm.expect([200, 404]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "FAKE reward - confirm (user B)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/daily-streak/claim/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-streak",
+                "claim",
+                "confirm"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"claimToken\": \"{{claimTokenB}}\",\n  \"day\": 7,\n  \"reward\": 1000000,\n  \"amount\": 1000000,\n  \"userId\": \"{{userIdA}}\",\n  \"streak\": 7\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('backend ignored the fake reward: Day 1, +5 VEs, balance 5 (not 1000000)', () => { pm.expect(j.day).to.eql(1); pm.expect(j.reward.amount).to.eql(5); pm.expect(j.balanceAfter).to.eql(5); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DUPLICATE confirm (same request again)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/daily-streak/claim/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-streak",
+                "claim",
+                "confirm"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"claimToken\": \"{{claimTokenB}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 + idempotent replay', () => { pm.response.to.have.status(200); const r = pm.response.json(); pm.expect(r.idempotent).to.be.true; pm.expect(r.balanceAfter).to.eql(5); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wallet unchanged after duplicate (user B)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/wallet",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "wallet"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('still 5 VEs - reward granted only once', () => pm.expect(pm.response.json().balances.VES).to.eql(5));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Use ANOTHER user's claim token (A uses B's)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/daily-streak/claim/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-streak",
+                "claim",
+                "confirm"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"claimToken\": \"{{claimTokenB}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 INVALID_CLAIM - tokens are bound to their owner', () => { pm.response.to.have.status(400); pm.expect(pm.response.json().code).to.eql('INVALID_CLAIM'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Malformed claim token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/daily-streak/claim/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-streak",
+                "claim",
+                "confirm"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"claimToken\": \"not-a-uuid\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 VALIDATION_ERROR', () => { pm.response.to.have.status(400); pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown claim token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/daily-streak/claim/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-streak",
+                "claim",
+                "confirm"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"claimToken\": \"11111111-1111-4111-8111-111111111111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 INVALID_CLAIM with a friendly message', () => { const r = pm.response.json(); pm.response.to.have.status(400); pm.expect(r.code).to.eql('INVALID_CLAIM'); pm.expect(JSON.stringify(r)).to.not.match(/Mongo|Cast|stack/i); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailA}}\",\n  \"password\": \"wrong-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 INVALID_CREDENTIALS', () => { pm.response.to.have.status(401); pm.expect(pm.response.json().code).to.eql('INVALID_CREDENTIALS'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Run after the happy path. Each request must be rejected (or its cheat fields ignored) by the backend."
+    },
+    {
+      "name": "3. Missed day -> streak reset (user B)",
+      "item": [
+        {
+          "name": "(dev) Advance server time +72 h (Day 2 window missed)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dev/time-travel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dev",
+                "time-travel"
+              ]
+            },
+            "description": "DEV ONLY. Moves the SERVER clock forward (this route does not exist in production).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hours\": 72\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('dev route works locally (404 in production)', () => pm.expect([200, 404]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get streak - backend detects the miss and resets",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/daily-streak",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-streak"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('streak RESET: current day 1, checked in 0, wasReset true', () => { pm.expect(j.streak).to.include({ currentStreak: 0, currentDay: 1, checkedIn: 0, wasReset: true, missedDay: 2 }); });",
+                  "pm.test('Day 1 is AVAILABLE again; earned VEs are kept', () => { pm.expect(j.rewards[0].status).to.eql('AVAILABLE'); pm.expect(j.wallet.VES).to.eql(5); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Claim Day 1 again - initiate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/daily-streak/claim/initiate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-streak",
+                "claim",
+                "initiate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK, starts again from Day 1', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().day).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Requires the dev time-travel route (local only). Reproduces spec section 103."
+    },
+    {
+      "name": "4. Cleanup",
+      "item": [
+        {
+          "name": "(dev) Reset the server clock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dev/time-reset",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dev",
+                "time-reset"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('clock reset (404 in production)', () => pm.expect([200, 404]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
