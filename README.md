@@ -167,6 +167,24 @@ The backend returns `serverTime` and `nextClaimAt`. The countdown shows `nextCla
 ### Wallet & transactions
 Rewards are credited to a real `Wallet` (`VES` and `GIFT_INR` balances, atomic `$inc`) and every claim writes a `WalletTransaction` ledger row (`balanceBefore → balanceAfter`, unique `referenceId`). The header balance and the success dialog read the balance from the API. Trace a claim in MongoDB: claim → reward → transaction → wallet (see [DATABASE.md](docs/DATABASE.md)).
 
+## Database schema
+
+MongoDB collections (Mongoose models in `backend/src/models/`; full field lists, indexes and example queries in [docs/DATABASE.md](docs/DATABASE.md)):
+
+| Collection | Purpose | Key constraints |
+|---|---|---|
+| `users` | accounts (bcrypt hash, `ACTIVE`/`BLOCKED`) | unique `email` |
+| `wallets` | balances `VES` and `GIFT_INR` | unique `userId` |
+| `streakconfigs` | interval, window, total days, min ad time | one document |
+| `streakrewards` | the 7 rewards (amount, type, currency, asset, badge) | unique `day` |
+| `streakcycles` | one 7-day round per user (`lastClaimedDay`, `nextClaimAt`, `windowEndsAt`) | **one ACTIVE cycle per user** (partial unique index) |
+| `streakclaims` | claim history with a reward snapshot | **unique `userId + cycleId + day`** |
+| `claimsessions` | initiated-but-unconfirmed claims (idempotency) | unique `token`, TTL on `expiresAt` |
+| `wallettransactions` | ledger (`balanceBefore → balanceAfter`) | unique `transactionId`, unique `referenceId` |
+| `auditlogs` | security diary (6 event types) | indexed by event and user |
+
+Relationship after every claim: `StreakClaim → StreakReward (+ snapshot) → WalletTransaction → Wallet`.
+
 ## Security
 Anti-cheat is enforced by the backend, never the browser: ignored fake `day/reward/streak/userId`, server-only time, user identity from the JWT only, tokens bound to their owner, idempotent claims, conditional update + unique index + transaction against concurrent claims, rate limiting, helmet/CORS, validation, audit log. Full table with the code and test for each attack: **[docs/SECURITY.md](docs/SECURITY.md)**.
 

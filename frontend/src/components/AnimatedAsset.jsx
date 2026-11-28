@@ -17,7 +17,7 @@ export default function AnimatedAsset({ src, className = '', imgClassName = '', 
     >
       {glow && <span className={styles.glow} aria-hidden="true" />}
       <span className={styles.mover}>
-        <img className={`${styles.img} ${imgClassName}`} src={src} alt={alt} decoding="async" />
+        <img className={`${styles.img} ${imgClassName}`} src={src} alt={alt} />
         <span className={styles.shine} aria-hidden="true" />
       </span>
     </span>

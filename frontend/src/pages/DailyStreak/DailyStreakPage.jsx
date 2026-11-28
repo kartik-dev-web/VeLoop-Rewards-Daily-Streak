@@ -1,6 +1,7 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { ChevronRight, LogOut } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { streakApi } from '../../services/streakApi';
 import { useStreak } from '../../hooks/useStreak';
 import { useClaim } from '../../hooks/useClaim';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
@@ -47,6 +48,22 @@ export default function DailyStreakPage() {
     const t = setTimeout(() => setLoaderDone(true), MIN_LOADER_MS);
     return () => clearTimeout(t);
   }, []);
+
+  /**
+   * Timer reached zero (spec section 48). Never assume "timer = 0 -> claim allowed":
+   * ask the backend with GET /daily-streak/status, and only when it confirms the day is no
+   * longer locked, load the full state so the UI can change to "Claim Reward". If the server
+   * still says LOCKED (e.g. our estimate was a moment early) nothing changes and the countdown
+   * asks again a few seconds later.
+   */
+  const onCountdownFinish = useCallback(async () => {
+    try {
+      const status = await streakApi.getStatus();
+      if (status.canClaim || status.wasReset || status.todayStatus !== 'LOCKED') await refetch();
+    } catch {
+      await refetch(); // could not reach the status endpoint: fall back to the full state
+    }
+  }, [refetch]);
 
   // 1) branded loader  2) skeleton while the API responds  3) the real page
   if (!loaderDone) return <StreakLoader />;
@@ -113,7 +130,7 @@ export default function DailyStreakPage() {
           <span aria-hidden="true">✦</span>
         </div>
 
-        <RewardGrid cards={rewards} clock={clock} busy={claim.isBusy} onClaim={claim.start} onCountdownFinish={refetch} />
+        <RewardGrid cards={rewards} clock={clock} busy={claim.isBusy} onClaim={claim.start} onCountdownFinish={onCountdownFinish} />
 
         <WhyStreak mobile={isMobile} />
         <TrustFooter />
