@@ -87,4 +87,15 @@ describe('production safety', () => {
     const big = await request(app).post('/api/auth/login').send({ email: 'a@b.co', password: 'x'.repeat(20000) });
     expect(big.status).toBe(413);
   });
+
+  test('the bare API address and /api return a friendly welcome, not an error', async () => {
+    const { app } = loadApp({ NODE_ENV: 'production', JWT_SECRET: 'x'.repeat(40) });
+    for (const path of ['/', '/api']) {
+      const res = await request(app).get(path);
+      expect(res.status).toBe(200);
+      expect(res.body).toMatchObject({ success: true, status: 'running', health: '/api/health' });
+    }
+    // unknown paths are still a proper 404
+    expect((await request(app).get('/nope')).status).toBe(404);
+  });
 });
