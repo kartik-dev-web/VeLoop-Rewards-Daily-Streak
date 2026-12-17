@@ -1,17 +1,37 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { errorMessage } from '../../utils/errorMessage';
 import VrMark from '../../components/VrMark';
 import styles from './Login.module.css';
 
+// Public demo account from the README (seeded by `npm run seed`), offered as a one-click fill.
+const DEMO_EMAIL = 'demo@veloop.test';
+const DEMO_PASSWORD = 'Demo@12345';
+const SLOW_AFTER_MS = 4000; // after this long we tell the user the server may be waking up
+
 export default function LoginPage() {
-  const { user, login } = useAuth();
+  const { user, login, register } = useAuth();
   const navigate = useNavigate();
+  const [mode, setMode] = useState('login'); // 'login' | 'register'
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [slow, setSlow] = useState(false);
+
+  const isRegister = mode === 'register';
+
+  // Show a "waking up" note if the request is taking a while (Render free tier cold start).
+  useEffect(() => {
+    if (!busy) return undefined;
+    const t = setTimeout(() => setSlow(true), SLOW_AFTER_MS);
+    return () => {
+      clearTimeout(t);
+      setSlow(false);
+    };
+  }, [busy]);
 
   if (user) return <Navigate to="/daily-streak" replace />;
 
@@ -20,7 +40,8 @@ export default function LoginPage() {
     setBusy(true);
     setError('');
     try {
-      await login(email, password);
+      if (isRegister) await register(name.trim(), email.trim(), password);
+      else await login(email.trim(), password);
       navigate('/daily-streak', { replace: true });
     } catch (err) {
       setError(errorMessage(err));
@@ -29,14 +50,44 @@ export default function LoginPage() {
     }
   }
 
+  function switchMode() {
+    setMode(isRegister ? 'login' : 'register');
+    setError('');
+  }
+
+  function fillDemo() {
+    setMode('login');
+    setEmail(DEMO_EMAIL);
+    setPassword(DEMO_PASSWORD);
+    setError('');
+  }
+
   return (
     <main className="container min-vh-100 d-flex align-items-center justify-content-center py-4">
-      <form className={`${styles.card} w-100`} onSubmit={onSubmit}>
+      <form className={`${styles.card} w-100`} onSubmit={onSubmit} noValidate={false}>
         <div className="mb-2">
           <VrMark size={44} />
         </div>
         <h1 className={styles.title}>VELoop Rewards</h1>
-        <p className={styles.sub}>Log in to claim your daily streak rewards.</p>
+        <p className={styles.sub}>
+          {isRegister ? 'Create an account to start your daily streak.' : 'Log in to claim your daily streak rewards.'}
+        </p>
+
+        {isRegister && (
+          <>
+            <label className={`form-label ${styles.label}`} htmlFor="name">Name</label>
+            <input
+              id="name"
+              className={`form-control ${styles.input}`}
+              type="text"
+              autoComplete="name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={80}
+              required
+            />
+          </>
+        )}
 
         <label className={`form-label ${styles.label}`} htmlFor="email">Email</label>
         <input
@@ -54,17 +105,36 @@ export default function LoginPage() {
           id="password"
           className={`form-control ${styles.input}`}
           type="password"
-          autoComplete="current-password"
+          autoComplete={isRegister ? 'new-password' : 'current-password'}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          minLength={isRegister ? 8 : undefined}
           required
         />
+        {isRegister && <div className={styles.hint}>At least 8 characters.</div>}
 
         {error && <div className={`${styles.error} alert alert-danger py-2 mt-3 mb-0`} role="alert">{error}</div>}
 
+        {busy && slow && (
+          <div className={`${styles.info} mt-3`} role="status">
+            Waking up the server — the first request after a quiet period can take up to a minute. Please keep this page open.
+          </div>
+        )}
+
         <button className={`btn w-100 mt-4 ${styles.button}`} type="submit" disabled={busy}>
-          {busy ? 'Logging in…' : 'Log in'}
+          {busy ? (isRegister ? 'Creating account…' : 'Logging in…') : isRegister ? 'Create account' : 'Log in'}
         </button>
+
+        <div className={`${styles.links} d-flex flex-column align-items-center gap-1 mt-3`}>
+          <button type="button" className={styles.link} onClick={switchMode} disabled={busy}>
+            {isRegister ? 'Already have an account? Log in' : 'New here? Create an account'}
+          </button>
+          {!isRegister && (
+            <button type="button" className={styles.link} onClick={fillDemo} disabled={busy}>
+              Use the demo account ({DEMO_EMAIL})
+            </button>
+          )}
+        </div>
       </form>
     </main>
   );

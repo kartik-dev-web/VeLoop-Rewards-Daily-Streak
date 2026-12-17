@@ -69,3 +69,34 @@
   background: var(--vl-gold);
   color: #1a1203;
 }
+
+.hint {
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: var(--vl-muted);
+}
+
+/* "Waking up the server" note shown when a request is slow */
+.info {
+  padding: 10px 12px;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: #e9e3ff;
+  border: 1px solid rgba(139, 77, 240, 0.45);
+  border-radius: 10px;
+  background: rgba(139, 77, 240, 0.12);
+}
+
+.link {
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 0.85rem;
+  color: var(--vl-purple-soft);
+  text-decoration: underline;
+  border: 0;
+  background: transparent;
+}
+
+.link:disabled {
+  opacity: 0.5;
+}
