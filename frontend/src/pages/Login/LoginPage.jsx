@@ -5,9 +5,6 @@ import { errorMessage } from '../../utils/errorMessage';
 import VrMark from '../../components/VrMark';
 import styles from './Login.module.css';
 
-// Public demo account from the README (seeded by `npm run seed`), offered as a one-click fill.
-const DEMO_EMAIL = 'demo@veloop.test';
-const DEMO_PASSWORD = 'Demo@12345';
 const SLOW_AFTER_MS = 4000; // after this long we tell the user the server may be waking up
 
 export default function LoginPage() {
@@ -52,13 +49,6 @@ export default function LoginPage() {
 
   function switchMode() {
     setMode(isRegister ? 'login' : 'register');
-    setError('');
-  }
-
-  function fillDemo() {
-    setMode('login');
-    setEmail(DEMO_EMAIL);
-    setPassword(DEMO_PASSWORD);
     setError('');
   }
 
@@ -129,11 +119,6 @@ export default function LoginPage() {
           <button type="button" className={styles.link} onClick={switchMode} disabled={busy}>
             {isRegister ? 'Already have an account? Log in' : 'New here? Create an account'}
           </button>
-          {!isRegister && (
-            <button type="button" className={styles.link} onClick={fillDemo} disabled={busy}>
-              Use the demo account ({DEMO_EMAIL})
-            </button>
-          )}
         </div>
       </form>
     </main>

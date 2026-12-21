@@ -2,7 +2,7 @@
  * Seeds reward configuration and two demo users. Safe to run repeatedly (upserts).
  * Usage: npm run seed
  */
-const bcrypt = require('bcryptjs');
+const bcrypt = require('bcrypt');
 const mongoose = require('mongoose');
 const { assertEnv } = require('../config/env');
 const { connectDB } = require('../config/db');
