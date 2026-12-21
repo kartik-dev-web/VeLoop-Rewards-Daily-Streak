@@ -11,4 +11,7 @@ const loginSchema = z.object({
   password: z.string().min(1).max(128),
 });
 
-module.exports = { registerSchema, loginSchema };
+// The Google ID token is a JWT (~1-2 KB). Anything wildly different is not one.
+const googleSchema = z.object({ credential: z.string().trim().min(20).max(4096) });
+
+module.exports = { registerSchema, loginSchema, googleSchema };

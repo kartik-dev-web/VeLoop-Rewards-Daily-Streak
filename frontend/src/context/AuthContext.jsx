@@ -27,6 +27,12 @@ export function AuthProvider({ children }) {
     setUser(data.user);
   }, []);
 
+  const loginWithGoogle = useCallback(async (credential) => {
+    const data = await authApi.google(credential);
+    tokenStore.set(data.token);
+    setUser(data.user);
+  }, []);
+
   // Restore the session on refresh (the JWT is only an identity token, not a business value).
   useEffect(() => {
     setUnauthorizedHandler(logout);
@@ -58,7 +64,10 @@ export function AuthProvider({ children }) {
     };
   }, [logout]);
 
-  const value = useMemo(() => ({ user, loading, login, register, logout }), [user, loading, login, register, logout]);
+  const value = useMemo(
+    () => ({ user, loading, login, register, loginWithGoogle, logout }),
+    [user, loading, login, register, loginWithGoogle, logout]
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

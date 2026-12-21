@@ -11,8 +11,13 @@ const login = asyncHandler(async (req, res) => {
   res.json({ success: true, token, user });
 });
 
+const google = asyncHandler(async (req, res) => {
+  const { user, token } = await authService.loginWithGoogle(req.body);
+  res.json({ success: true, token, user });
+});
+
 const me = asyncHandler(async (req, res) => {
   res.json({ success: true, user: req.user });
 });
 
-module.exports = { register, login, me };
+module.exports = { register, login, google, me };

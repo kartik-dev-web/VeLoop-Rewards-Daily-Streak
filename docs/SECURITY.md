@@ -35,6 +35,7 @@ Every row is covered by an automated test (`backend/src/tests/`). See [TESTING.m
 
 ## Authentication & sessions
 - Passwords: **bcrypt** (cost 10); never stored or returned in plain text (`passwordHash` is `select: false`).
+- **Google sign-in** (optional): the browser gets a signed ID token from Google and sends it to `POST /api/auth/google`. The backend verifies it with Google's official library (signature, issuer, expiry and that it was issued for **our** client id), requires `email_verified`, and then issues our own JWT. No client secret is needed or stored. An email can be linked to only **one** Google account (the link is a conditional update), so a second Google account cannot take over it. Google-only accounts have no password; a password login for them gives the same generic error as a wrong password, with the same timing.
 - **JWT** (HS256), 7 days by default (`JWT_EXPIRES_IN`), signed with `JWT_SECRET`. The token carries only the user id; the user is re-loaded from MongoDB on every request.
 - Production refuses to start if `JWT_SECRET` is shorter than 32 characters.
 - The frontend keeps the JWT in `localStorage` (an identity token, not a business value) and logs the user out on any `401 UNAUTHORIZED`.

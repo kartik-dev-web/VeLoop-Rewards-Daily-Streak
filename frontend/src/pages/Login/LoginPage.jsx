@@ -3,12 +3,14 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { errorMessage } from '../../utils/errorMessage';
 import VrMark from '../../components/VrMark';
+import GoogleButton from '../../components/GoogleButton';
+import { GOOGLE_CLIENT_ID } from '../../config/google';
 import styles from './Login.module.css';
 
 const SLOW_AFTER_MS = 4000; // after this long we tell the user the server may be waking up
 
 export default function LoginPage() {
-  const { user, login, register } = useAuth();
+  const { user, login, register, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState('login'); // 'login' | 'register'
   const [name, setName] = useState('');
@@ -39,6 +41,20 @@ export default function LoginPage() {
     try {
       if (isRegister) await register(name.trim(), email.trim(), password);
       else await login(email.trim(), password);
+      navigate('/daily-streak', { replace: true });
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Google hands us a signed ID token; the API verifies it and returns our own JWT.
+  async function onGoogle(credential) {
+    setBusy(true);
+    setError('');
+    try {
+      await loginWithGoogle(credential);
       navigate('/daily-streak', { replace: true });
     } catch (err) {
       setError(errorMessage(err));
@@ -114,6 +130,13 @@ export default function LoginPage() {
         <button className={`btn w-100 mt-4 ${styles.button}`} type="submit" disabled={busy}>
           {busy ? (isRegister ? 'Creating account…' : 'Logging in…') : isRegister ? 'Create account' : 'Log in'}
         </button>
+
+        {GOOGLE_CLIENT_ID && (
+          <>
+            <div className={styles.divider} role="separator"><span>or</span></div>
+            <GoogleButton onCredential={onGoogle} disabled={busy} />
+          </>
+        )}
 
         <div className={`${styles.links} d-flex flex-column align-items-center gap-1 mt-3`}>
           <button type="button" className={styles.link} onClick={switchMode} disabled={busy}>

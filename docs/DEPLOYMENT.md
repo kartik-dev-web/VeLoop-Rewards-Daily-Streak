@@ -91,5 +91,16 @@ GitHub repository · live frontend · live backend · MongoDB (development) data
 | backend | `CLIENT_URL` | allowed frontend origin(s) for CORS |
 | backend | `DEMO_PASSWORD` | optional, used only by `npm run seed` |
 | frontend | `VITE_API_URL` | base URL of the API, ending in `/api` |
+| backend | `GOOGLE_CLIENT_ID` | OAuth Web client id for "Continue with Google" (public value, not a secret). Empty = the endpoint answers 503 |
+| frontend | `VITE_GOOGLE_CLIENT_ID` | the **same** client id. Empty = the Google button is hidden. Build-time: redeploy Vercel after changing it |
+
+### Setting up "Continue with Google" (one time)
+1. [Google Cloud Console](https://console.cloud.google.com/) → create a project → **APIs & Services → OAuth consent screen** (External; app name, your email; add yourself as a test user while it is in *Testing* mode, or publish it).
+2. **Credentials → Create credentials → OAuth client ID → Web application.**
+3. **Authorized JavaScript origins:** the Vercel URL (e.g. `https://ve-loop-rewards-daily-streak.vercel.app`, no trailing slash, no path) and `http://localhost:5173` for local work. No redirect URIs are needed (Google's button returns the sign-in to the page itself).
+4. Copy the **Client ID**. Put it in Render as `GOOGLE_CLIENT_ID` and in Vercel as `VITE_GOOGLE_CLIENT_ID`, then redeploy both. No client *secret* is used anywhere.
+5. Test: open the live site → **Continue with Google**.
+
+Troubleshooting: "Error 400: origin_mismatch" = the page's origin is not in *Authorized JavaScript origins* (must match exactly). "Access blocked: app not verified / not authorised" = your Google account is not in the test-users list while the consent screen is in *Testing* mode.
 
 Only `.env.example` files are committed. Never commit a real `.env`.

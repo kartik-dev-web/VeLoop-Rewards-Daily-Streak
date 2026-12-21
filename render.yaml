@@ -20,3 +20,5 @@ services:
         value: 7d
       - key: CLIENT_URL
         sync: false              # your deployed frontend URL (comma-separate several origins)
+      - key: GOOGLE_CLIENT_ID
+        sync: false              # OAuth Web client id for "Continue with Google" (public value; empty = off)

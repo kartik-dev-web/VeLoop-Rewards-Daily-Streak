@@ -6,7 +6,7 @@
 cd backend
 npm test            # Jest + Supertest + mongodb-memory-server (in-memory replica set)
 ```
-No Atlas connection is needed for the automated tests: they start a **single-node MongoDB replica set in memory**, because the claim logic uses transactions. Result at the time of writing: **2 suites, 36 tests, all passing**.
+No Atlas connection is needed for the automated tests: they start a **single-node MongoDB replica set in memory**, because the claim logic uses transactions. Result at the time of writing: **3 suites, 53 tests, all passing**.
 
 ```powershell
 cd frontend
@@ -44,6 +44,7 @@ Postman: import `postman/VELoop_Daily_Streak.postman_collection.json` + `postman
 | **Rewards/timing are configuration** | Change a reward amount / `claimIntervalHours` in the DB | Behaviour changes with no code change | `reward amounts come from the database, not from code` · `changing claimIntervalHours / claimWindowHours…` |
 | **Error format** | Unknown route, bad JSON | Standard `{success:false, code, message}` | `error format › …` |
 | **Production safety** | Load the app with `NODE_ENV=production` | Dev time-travel routes → 404; clock ignores offsets; short JWT secret refuses to start; CORS only allows configured origins; helmet headers; 10 KB body limit → 413 | `production.test.js` (5 tests) |
+| **Google sign-in** | Mocked Google token to `POST /api/auth/google` | New user + wallet + working JWT; same account on repeat; existing password account is linked (password still works); email cannot be taken over by a second Google account; unverified email / rejected token → 401 with no details; no client id → 503; Google-only account cannot password-login (generic error); BLOCKED user still ineligible | `google.test.js` (13 tests) |
 
 ### How the missed-day scenario was tested (spec section 103)
 Real days cannot be waited out, so the **server clock** has a dev-only offset (`backend/src/utils/clock.js`):

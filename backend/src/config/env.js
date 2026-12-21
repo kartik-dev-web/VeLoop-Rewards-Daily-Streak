@@ -10,6 +10,8 @@ const env = {
   JWT_SECRET: process.env.JWT_SECRET || '',
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '7d',
   CLIENT_URL: process.env.CLIENT_URL || 'http://localhost:5173',
+  // "Sign in with Google": the OAuth Web client id (public value, not a secret). Empty = feature off.
+  GOOGLE_CLIENT_ID: (process.env.GOOGLE_CLIENT_ID || '').trim(),
 };
 
 // Hosting platforms announce themselves with their own variables. If we are running on one,
