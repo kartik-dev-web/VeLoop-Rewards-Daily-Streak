@@ -19,7 +19,7 @@ All example responses below are **real output** from the running backend (IDs/ti
 | GET | `/api/health` | – | Liveness + server time |
 | POST | `/api/auth/register` | – | Create user + empty wallet, returns JWT |
 | POST | `/api/auth/login` | – | Returns JWT |
-| POST | `/api/auth/google` | – | "Continue with Google": verifies Google's ID token, logs in / creates / links the account, returns JWT |
+| POST | `/api/auth/google` | – | "Continue with Google": verifies the Firebase ID token from the Google popup, logs in / creates / links the account, returns JWT |
 | GET | `/api/auth/me` | ✔ | Current user (session restore on refresh) |
 | GET | `/api/daily-streak` | ✔ | **Everything the page needs** (runs the missed-day check first) |
 | GET | `/api/daily-streak/status` | ✔ | Lightweight state (timer-zero refresh) |
@@ -52,9 +52,9 @@ Body: `{ "name": "Asha", "email": "asha@example.com", "password": "Passw0rd!x" }
 Errors: `409 EMAIL_TAKEN`, `400 VALIDATION_ERROR`.
 
 ### POST `/api/auth/google`
-Body: `{ "credential": "<Google ID token (JWT) from the Google button>" }` → `200` same shape as login (`token`, `user`).
-The server verifies the token itself (Google's signature, issuer, expiry, **audience = our client id**, and `email_verified`); nothing the browser claims about the user is trusted. Then: a known Google account logs in; an existing email+password account with the same (Google-verified) email is **linked** and keeps working with its password; a new email creates the user + empty wallet.
-Errors: `401 GOOGLE_AUTH_FAILED` (bad/expired/other-app token, unverified email, or the email is already linked to a different Google account), `503 GOOGLE_UNAVAILABLE` (no `GOOGLE_CLIENT_ID` configured), `400 VALIDATION_ERROR`. Details of why a token was refused are logged server-side only.
+Body: `{ "credential": "<Firebase ID token (JWT) obtained after the Google popup>" }` → `200` same shape as login (`token`, `user`).
+The server verifies the token itself (Google's RS256 signature, expiry, **issuer and audience = our Firebase project**, that the user signed in **with Google**, and `email_verified`); nothing the browser claims about the user is trusted. Then: a known Google account logs in; an existing email+password account with the same (Google-verified) email is **linked** and keeps working with its password; a new email creates the user + empty wallet.
+Errors: `401 GOOGLE_AUTH_FAILED` (bad/expired/other-project token, not a Google sign-in, unverified email, or the email is already linked to a different Google account), `503 GOOGLE_UNAVAILABLE` (no `FIREBASE_PROJECT_ID` configured), `400 VALIDATION_ERROR`. Details of why a token was refused are logged server-side only.
 
 ### POST `/api/auth/login`
 Body: `{ "email": "asha@example.com", "password": "Passw0rd!x" }` → `200` same shape as register.

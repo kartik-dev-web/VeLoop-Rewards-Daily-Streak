@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { errorMessage } from '../../utils/errorMessage';
 import VrMark from '../../components/VrMark';
 import GoogleButton from '../../components/GoogleButton';
-import { GOOGLE_CLIENT_ID } from '../../config/google';
+import { GOOGLE_ENABLED } from '../../config/firebase';
 import styles from './Login.module.css';
 
 const SLOW_AFTER_MS = 4000; // after this long we tell the user the server may be waking up
@@ -49,7 +49,7 @@ export default function LoginPage() {
     }
   }
 
-  // Google hands us a signed ID token; the API verifies it and returns our own JWT.
+  // Firebase hands us a signed ID token after the Google popup; the API verifies it and returns our own JWT.
   async function onGoogle(credential) {
     setBusy(true);
     setError('');
@@ -131,7 +131,7 @@ export default function LoginPage() {
           {busy ? (isRegister ? 'Creating account…' : 'Logging in…') : isRegister ? 'Create account' : 'Log in'}
         </button>
 
-        {GOOGLE_CLIENT_ID && (
+        {GOOGLE_ENABLED && (
           <>
             <div className={styles.divider} role="separator"><span>or</span></div>
             <GoogleButton onCredential={onGoogle} disabled={busy} />

@@ -1,7 +1,9 @@
-// Google's network call is mocked; our own checks (audience, verified email, linking rules) run for real.
-const mockVerifyIdToken = jest.fn();
-jest.mock('google-auth-library', () => ({
-  OAuth2Client: jest.fn().mockImplementation(() => ({ verifyIdToken: mockVerifyIdToken })),
+// Google's key download and signature check are mocked (jose); our own checks (provider, verified email,
+// linking rules) and the issuer/audience we ask jose to enforce run for real.
+const mockJwtVerify = jest.fn();
+jest.mock('jose', () => ({
+  createRemoteJWKSet: jest.fn(() => 'FIREBASE_KEYS'),
+  jwtVerify: (...args) => mockJwtVerify(...args),
 }));
 
 const request = require('supertest');
@@ -13,22 +15,24 @@ const Wallet = require('../models/Wallet');
 beforeAll(startDb);
 afterAll(stopDb);
 
-const CLIENT_ID = 'test-client-id.apps.googleusercontent.com';
+const PROJECT_ID = 'veloop-test-project';
 const CREDENTIAL = 'x'.repeat(40); // shape-valid; the mock decides what it "contains"
 let n = 0;
-const profile = (over = {}) => ({
-  sub: `google-sub-${++n}`,
+// What Firebase puts in the ID token after a Google sign-in. `googleSub` is Google's own user id.
+const profile = ({ googleSub = `google-sub-${++n}`, firebase, ...over } = {}) => ({
+  sub: `firebase-uid-${n}`,
   email: `g${n}-${Date.now()}@gmail.test`,
   email_verified: true,
   name: 'Gina Google',
+  firebase: firebase || { sign_in_provider: 'google.com', identities: { 'google.com': [googleSub], email: [] } },
   ...over,
 });
-const asGoogle = (payload) => mockVerifyIdToken.mockResolvedValue({ getPayload: () => payload });
+const asGoogle = (payload) => mockJwtVerify.mockResolvedValue({ payload });
 const signIn = (credential = CREDENTIAL) => request(app).post('/api/auth/google').send({ credential });
 
 beforeEach(() => {
-  env.GOOGLE_CLIENT_ID = CLIENT_ID;
-  mockVerifyIdToken.mockReset();
+  env.FIREBASE_PROJECT_ID = PROJECT_ID;
+  mockJwtVerify.mockReset();
 });
 
 describe('Google sign-in', () => {
@@ -50,10 +54,36 @@ describe('Google sign-in', () => {
     expect(streak.status).toBe(200); // the whole product works for a Google user
   });
 
-  test('our own client id is always required as the audience', async () => {
+  test('only tokens of OUR Firebase project are accepted (issuer, audience and algorithm are enforced)', async () => {
     asGoogle(profile());
     await signIn();
-    expect(mockVerifyIdToken).toHaveBeenCalledWith({ idToken: CREDENTIAL, audience: CLIENT_ID });
+    expect(mockJwtVerify).toHaveBeenCalledWith(CREDENTIAL, 'FIREBASE_KEYS', {
+      algorithms: ['RS256'],
+      issuer: `https://securetoken.google.com/${PROJECT_ID}`,
+      audience: PROJECT_ID,
+    });
+  });
+
+  test("the stored Google id is Google's own user id, not the Firebase uid", async () => {
+    const p = profile({ googleSub: 'real-google-sub-123' });
+    asGoogle(p);
+    await signIn();
+    const u = await User.findOne({ email: p.email }).select('+googleId');
+    expect(u.googleId).toBe('real-google-sub-123');
+  });
+
+  test('a token from another sign-in method (not Google) is refused and creates nothing', async () => {
+    const p = profile({ firebase: { sign_in_provider: 'password', identities: { email: ['x@y.test'] } } });
+    asGoogle(p);
+    const res = await signIn();
+    expect(res.status).toBe(401);
+    expect(res.body.code).toBe('GOOGLE_AUTH_FAILED');
+    expect(await User.countDocuments({ email: p.email })).toBe(0);
+  });
+
+  test('a Google token without a Google identity is refused', async () => {
+    asGoogle(profile({ firebase: { sign_in_provider: 'google.com', identities: {} } }));
+    expect((await signIn()).status).toBe(401);
   });
 
   test('signing in again returns the same account (no duplicates)', async () => {
@@ -91,10 +121,10 @@ describe('Google sign-in', () => {
 
   test('an email already linked to one Google account cannot be taken over by another', async () => {
     const email = `owner-${Date.now()}@gmail.test`;
-    asGoogle(profile({ email, sub: 'owner-sub' }));
+    asGoogle(profile({ email, googleSub: 'owner-sub' }));
     expect((await signIn()).status).toBe(200);
 
-    asGoogle(profile({ email, sub: 'attacker-sub' }));
+    asGoogle(profile({ email, googleSub: 'attacker-sub' }));
     const res = await signIn();
     expect(res.status).toBe(401);
     expect(res.body.code).toBe('GOOGLE_AUTH_FAILED');
@@ -111,24 +141,24 @@ describe('Google sign-in', () => {
   });
 
   test('a token Google rejects (forged, expired or for another app) gives 401 and no details', async () => {
-    mockVerifyIdToken.mockRejectedValue(new Error('Wrong recipient, payload audience != requiredAudience'));
+    mockJwtVerify.mockRejectedValue(new Error('unexpected "aud" claim value'));
     const res = await signIn();
     expect(res.status).toBe(401);
     expect(res.body.code).toBe('GOOGLE_AUTH_FAILED');
-    expect(JSON.stringify(res.body)).not.toMatch(/audience|recipient/i);
+    expect(JSON.stringify(res.body)).not.toMatch(/aud|claim/i);
   });
 
   test('a payload with no email is refused', async () => {
-    asGoogle({ sub: 'no-email-sub', email_verified: true });
+    asGoogle({ sub: 'no-email-sub', email_verified: true, firebase: { sign_in_provider: 'google.com', identities: { 'google.com': ['s'] } } });
     expect((await signIn()).status).toBe(401);
   });
 
-  test('without a configured client id the feature is off (503) and Google is never called', async () => {
-    env.GOOGLE_CLIENT_ID = '';
+  test('without a configured Firebase project the feature is off (503) and nothing is verified', async () => {
+    env.FIREBASE_PROJECT_ID = '';
     const res = await signIn();
     expect(res.status).toBe(503);
     expect(res.body.code).toBe('GOOGLE_UNAVAILABLE');
-    expect(mockVerifyIdToken).not.toHaveBeenCalled();
+    expect(mockJwtVerify).not.toHaveBeenCalled();
   });
 
   test('a body that is not a token-shaped string is rejected before anything else', async () => {
@@ -136,7 +166,7 @@ describe('Google sign-in', () => {
       const res = await request(app).post('/api/auth/google').send(body);
       expect(res.status).toBe(400);
     }
-    expect(mockVerifyIdToken).not.toHaveBeenCalled();
+    expect(mockJwtVerify).not.toHaveBeenCalled();
   });
 
   test('a Google-only account cannot be logged into with a password (same generic error)', async () => {

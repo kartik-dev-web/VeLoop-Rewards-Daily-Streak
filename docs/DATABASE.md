@@ -28,7 +28,7 @@ erDiagram
 | `name` | String | 1–80 chars |
 | `email` | String | **unique**, lower-cased |
 | `passwordHash` | String | bcrypt (`select: false`, never returned). Absent for Google-only accounts |
-| `googleId` | String, unique + sparse | Google account id, set by "Continue with Google" (`select: false`, never returned) |
+| `googleId` | String, unique + sparse | Google's own user id (from the verified Firebase token), set by "Continue with Google" (`select: false`, never returned) |
 | `status` | `ACTIVE` \| `BLOCKED` | `BLOCKED` fails the "account eligible?" claim check |
 | `createdAt/updatedAt` | Date | |
 

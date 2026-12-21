@@ -91,16 +91,17 @@ GitHub repository · live frontend · live backend · MongoDB (development) data
 | backend | `CLIENT_URL` | allowed frontend origin(s) for CORS |
 | backend | `DEMO_PASSWORD` | optional, used only by `npm run seed` |
 | frontend | `VITE_API_URL` | base URL of the API, ending in `/api` |
-| backend | `GOOGLE_CLIENT_ID` | OAuth Web client id for "Continue with Google" (public value, not a secret). Empty = the endpoint answers 503 |
-| frontend | `VITE_GOOGLE_CLIENT_ID` | the **same** client id. Empty = the Google button is hidden. Build-time: redeploy Vercel after changing it |
+| backend | `FIREBASE_PROJECT_ID` | Firebase project id for "Continue with Google" (public value, not a secret). Empty = the endpoint answers 503 |
+| frontend | `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID` | the public web config of the same Firebase project. Any one empty = the Google button is hidden. Build-time: redeploy Vercel after changing them |
 
-### Setting up "Continue with Google" (one time)
-1. [Google Cloud Console](https://console.cloud.google.com/) → create a project → **APIs & Services → OAuth consent screen** (External; app name, your email; add yourself as a test user while it is in *Testing* mode, or publish it).
-2. **Credentials → Create credentials → OAuth client ID → Web application.**
-3. **Authorized JavaScript origins:** the Vercel URL (e.g. `https://ve-loop-rewards-daily-streak.vercel.app`, no trailing slash, no path) and `http://localhost:5173` for local work. No redirect URIs are needed (Google's button returns the sign-in to the page itself).
-4. Copy the **Client ID**. Put it in Render as `GOOGLE_CLIENT_ID` and in Vercel as `VITE_GOOGLE_CLIENT_ID`, then redeploy both. No client *secret* is used anywhere.
-5. Test: open the live site → **Continue with Google**.
+### Setting up "Continue with Google" with Firebase (one time, any Gmail account works)
+1. [Firebase console](https://console.firebase.google.com/) → **Add project** (name e.g. `veloop-rewards`; Google Analytics can stay off). The free *Spark* plan is enough.
+2. **Build → Authentication → Get started → Sign-in method → Google → Enable**, pick a support email, **Save**.
+3. **Authentication → Settings → Authorized domains → Add domain:** the Vercel host (e.g. `ve-loop-rewards-daily-streak.vercel.app`, no `https://`). `localhost` is already allowed.
+4. **Project settings (gear) → General → Your apps → Web (`</>`) → register app** and copy `apiKey`, `authDomain`, `projectId` from the config shown. Do **not** enable Firebase Hosting.
+5. Render: add `FIREBASE_PROJECT_ID` = the `projectId`. Vercel: add `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, then redeploy both (Vercel without the build cache).
+6. Test: open the live site → **Continue with Google**.
 
-Troubleshooting: "Error 400: origin_mismatch" = the page's origin is not in *Authorized JavaScript origins* (must match exactly). "Access blocked: app not verified / not authorised" = your Google account is not in the test-users list while the consent screen is in *Testing* mode.
+Troubleshooting: "Google sign-in is not enabled for this website address yet" = the site's host is missing under *Authorized domains*. "Your browser blocked the Google window" = allow pop-ups for the site. A token from a different Firebase project is rejected with 401, so the backend and frontend must use the same `projectId`.
 
 Only `.env.example` files are committed. Never commit a real `.env`.

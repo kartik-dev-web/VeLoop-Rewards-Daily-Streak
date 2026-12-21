@@ -93,10 +93,10 @@ npm run dev                 # http://localhost:5173
 | | `JWT_SECRET` | long random string, ≥ 32 chars in production (`node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`) |
 | | `JWT_EXPIRES_IN` | default `7d` |
 | | `CLIENT_URL` | allowed frontend origin(s) for CORS, comma-separated |
-| | `GOOGLE_CLIENT_ID` | optional: Google OAuth Web client id for "Continue with Google" (empty = off) |
+| | `FIREBASE_PROJECT_ID` | optional: Firebase project id for "Continue with Google" (empty = off) |
 | | `DEMO_PASSWORD` | optional password for the seeded demo users |
 | `frontend/.env` | `VITE_API_URL` | API base URL incl. `/api` |
-| | `VITE_GOOGLE_CLIENT_ID` | optional: Google OAuth Web client id for "Continue with Google" (same value as the backend `GOOGLE_CLIENT_ID`; empty hides the button; setup in docs/DEPLOYMENT.md) |
+| | `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID` | optional: public Firebase web config for "Continue with Google" (the project id must match the backend `FIREBASE_PROJECT_ID`; any one empty hides the button; setup in docs/DEPLOYMENT.md) |
 
 `.env.example` files hold names only. **Never commit real secrets** (`.env` is git-ignored). No production credentials are used anywhere.
 
