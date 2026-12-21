@@ -93,8 +93,10 @@ npm run dev                 # http://localhost:5173
 | | `JWT_SECRET` | long random string, ≥ 32 chars in production (`node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`) |
 | | `JWT_EXPIRES_IN` | default `7d` |
 | | `CLIENT_URL` | allowed frontend origin(s) for CORS, comma-separated |
+| | `GOOGLE_CLIENT_ID` | optional: Google OAuth Web client id for "Continue with Google" (empty = off) |
 | | `DEMO_PASSWORD` | optional password for the seeded demo users |
 | `frontend/.env` | `VITE_API_URL` | API base URL incl. `/api` |
+| | `VITE_GOOGLE_CLIENT_ID` | optional: Google OAuth Web client id for "Continue with Google" (same value as the backend `GOOGLE_CLIENT_ID`; empty hides the button; setup in docs/DEPLOYMENT.md) |
 
 `.env.example` files hold names only. **Never commit real secrets** (`.env` is git-ignored). No production credentials are used anywhere.
 
@@ -189,7 +191,7 @@ Relationship after every claim: `StreakClaim → StreakReward (+ snapshot) → W
 Anti-cheat is enforced by the backend, never the browser: ignored fake `day/reward/streak/userId`, server-only time, user identity from the JWT only, tokens bound to their owner, idempotent claims, conditional update + unique index + transaction against concurrent claims, rate limiting, helmet/CORS, validation, audit log. Full table with the code and test for each attack: **[docs/SECURITY.md](docs/SECURITY.md)**.
 
 ## API endpoints
-`GET /api/daily-streak` · `GET /api/daily-streak/status` · `POST /api/daily-streak/claim/initiate` · `POST /api/daily-streak/claim/confirm` · `GET /api/daily-streak/history` · `GET /api/wallet` · `GET /api/wallet/transactions` · `POST /api/auth/register|login` · `GET /api/auth/me`.
+`GET /api/daily-streak` · `GET /api/daily-streak/status` · `POST /api/daily-streak/claim/initiate` · `POST /api/daily-streak/claim/confirm` · `GET /api/daily-streak/history` · `GET /api/wallet` · `GET /api/wallet/transactions` · `POST /api/auth/register` (emails a 6-digit code) · `POST /api/auth/register/verify` · `POST /api/auth/register/resend` · `POST /api/auth/login` · `GET /api/auth/me`.
 Details, real example responses and error codes: **[docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md)**. Postman: import [`postman/`](postman) (34 requests, 56 assertions — happy path, negative tests, missed-day reset).
 
 ## Frontend notes
@@ -205,13 +207,18 @@ Details, real example responses and error codes: **[docs/API_DOCUMENTATION.md](d
 ## Deployment
 MongoDB Atlas + Render (backend, `render.yaml`) + Vercel/Netlify (frontend, SPA rewrite included). Step-by-step with a verification checklist: **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
 
-## Design decisions (pending Admin confirmation)
-The brief leaves these open; the implementation's choice is documented here and each is a **configuration or one-function change**:
-1. **Miss window:** the next day stays open for 24 h after it unlocks (`claimWindowHours`); then the streak resets to Day 1. *Alternative:* a calendar-day (IST) rule.
-2. **After Day 7:** the cycle completes and the next cycle's Day 1 opens after the normal 24 h interval. The page then shows the **new** cycle.
-3. **Claim API:** `initiate` + `confirm` instead of a single `POST /claim`, so the ad step can never grant a reward and the minimum ad time is enforced by the server.
-4. **Gift-card rewards (₹1/₹2/₹5):** credited as gift-card **value** (`GIFT_INR`) in the wallet, kept separate from VEs; no real voucher is issued.
-5. **Registration:** a simple register/login is provided in addition to the seeded demo users.
+## Design decisions
+
+The brief leaves some details open. **Confirmed by the Admin (30 Nov 2026):**
+1. **Missed claim window → reset to Day 1.** If the user misses the 24-hour claim window, the streak resets to Day 1. There is **no midnight (IST) cutoff**. *Implementation:* after a claim, the next day unlocks after `claimIntervalHours` (24 h) and stays open for `claimWindowHours` (24 h); if it is not claimed in that window the server marks the cycle `BROKEN` and starts a new one at Day 1.
+2. **After Day 7 → new cycle, Day 1 locked for 24 h.** Claiming Day 7 completes the cycle and starts a new one whose Day 1 stays locked until the next 24-hour wait is completed. The page then shows the new cycle with a countdown.
+3. **Both timings are configurable.** `claimIntervalHours` and `claimWindowHours` live in the `StreakConfig` document (not in code or React); changing them changes the behaviour with no code change (covered by a test).
+
+**Still open (the implementation's choice is documented; each is a configuration or one-function change):**
+4. **Claim API:** `initiate` + `confirm` instead of a single `POST /claim`, so the ad step can never grant a reward and the minimum ad time is enforced by the server.
+5. **Gift-card rewards (₹1/₹2/₹5):** credited as gift-card **value** (`GIFT_INR`) in the wallet, kept separate from VEs; no real voucher is issued.
+6. **Registration:** a simple register/login is provided in addition to the seeded demo users.
+7. **Streak shown before the first claim:** the page shows **0 Day Streak** until Day 1 is claimed, then 1 (the brief's §6 shows "1 Day" for a new user, §8 shows 1 only after claiming).
 
 ## Known limitations
 - The CPA/advertisement step is a **placeholder** (by design; real CPA is integrated later by VELoop).

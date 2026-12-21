@@ -27,7 +27,8 @@ erDiagram
 |---|---|---|
 | `name` | String | 1–80 chars |
 | `email` | String | **unique**, lower-cased |
-| `passwordHash` | String | bcrypt (`select: false`, never returned) |
+| `passwordHash` | String | bcrypt (`select: false`, never returned). Absent for Google-only accounts |
+| `googleId` | String, unique + sparse | Google account id, set by "Continue with Google" (`select: false`, never returned) |
 | `status` | `ACTIVE` \| `BLOCKED` | `BLOCKED` fails the "account eligible?" claim check |
 | `createdAt/updatedAt` | Date | |
 
@@ -149,10 +150,11 @@ db.auditlogs.find({ userId: u._id }).sort({ createdAt: -1 })
 db.streakcycles.find({ userId: u._id }).sort({ cycleNumber: 1 })
 ```
 
-## Cycle approach (documented choice — spec section 59)
+## Cycle approach (documented choice — spec section 59; confirmed by the Admin, 30 Nov 2026)
 
 Each 7-day run is a `StreakCycle`.
 - **First visit:** a cycle is created with `lastClaimedDay: 0` → Day 1 is claimable immediately.
-- **Claim Day N:** `lastClaimedDay = N`, `nextClaimAt`/`windowEndsAt` set from the config.
-- **Missed window:** the old cycle becomes `BROKEN`, a new cycle (`startReason: RESET`) starts at Day 1, immediately claimable.
-- **Day 7 claimed:** the cycle becomes `COMPLETED`; the next cycle (`startReason: COMPLETED`) starts at Day 1 and **opens after the normal interval** (the completed cycle's `nextClaimAt`).
+- **Claim Day N:** `lastClaimedDay = N`, `nextClaimAt` (`+ claimIntervalHours`) and `windowEndsAt` (`+ claimWindowHours`) are set from the config.
+- **Missed window** (Admin: "if the user misses the 24-hour claim window, reset the streak to Day 1"; no midnight IST cutoff): the old cycle becomes `BROKEN`, a new cycle (`startReason: RESET`) starts at Day 1, immediately claimable.
+- **Day 7 claimed** (Admin: "start a new cycle with Day 1 locked until the next 24-hour wait is completed"): the cycle becomes `COMPLETED`; the next cycle (`startReason: COMPLETED`) starts at Day 1 **locked until the completed cycle's `nextClaimAt`** (claim time + `claimIntervalHours`).
+- **Both timings are configuration** (`StreakConfig.claimIntervalHours`, `claimWindowHours`), never constants in code.
